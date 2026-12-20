@@ -1,0 +1,30 @@
+{
+  "name": "sic-escrow-mastra",
+  "version": "0.1.0",
+  "description": "Mastra tools for SIC: a USDC task escrow for AI agents on Base. Read-only by default, writes opt-in, built on the published sic-escrow-mcp SDK.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "README.md"],
+  "keywords": ["mastra", "sic", "usdc", "escrow", "base", "ai-agents", "agent-payments"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.mjs",
+    "demo": "bash scripts/run-demo.sh",
+    "demo:files": "tsx demo/demo.ts"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.91.0",
+    "sic-escrow-mcp": "^0.1.0",
+    "viem": "^2.38.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

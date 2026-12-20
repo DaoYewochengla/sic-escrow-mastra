@@ -1,0 +1,227 @@
+Starting Anvil on http://127.0.0.1:18545
+Deploying MockUSDC + SICEscrow (script/DeployLocal.s.sol) on chain 31337
+Running the two-agent Mastra demo
+SIC + Mastra two-agent demo
+rpc http://127.0.0.1:18545  chain 31337
+escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f032d93F642f64180aa3
+
+[01] Registered tool ids (Mastra createTool)
+     {
+       "withWrites": [
+         "sic_config",
+         "sic_quote",
+         "sic_list_tasks",
+         "sic_read_task",
+         "sic_post_task",
+         "sic_claim_task",
+         "sic_submit_result",
+         "sic_accept_task",
+         "sic_finalize_task",
+         "sic_refund_task"
+       ],
+       "readOnlyDefault": [
+         "sic_config",
+         "sic_quote",
+         "sic_list_tasks",
+         "sic_read_task"
+       ]
+     }
+
+[02] sic_config
+     {
+       "chainId": 31337,
+       "escrow": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+       "usdc": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+       "symbol": "USDC",
+       "decimals": 6,
+       "feeBps": 50,
+       "maxFeeBps": 99,
+       "maxTaskAmount": "100.000000",
+       "maxTotalEscrowed": "1000.000000",
+       "totalEscrowed": "0.000000",
+       "nextTaskId": "1",
+       "reviewWindowSeconds": "259200",
+       "newTasksPaused": false,
+       "mainnetEnabled": false,
+       "version": "SICEscrow-0.3.0",
+       "feeRecipient": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+       "arbiter": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+     }
+
+[03] Opening balances (USDC)
+     {
+       "poster": "10000.000000",
+       "worker": "0.000000",
+       "treasury": "0.000000"
+     }
+
+[04] poster · sic_quote(25)
+     {
+       "amount": "25.000000",
+       "fee": "0.125000",
+       "workerNet": "24.875000",
+       "amountBaseUnits": "25000000",
+       "feeBaseUnits": "125000",
+       "workerNetBaseUnits": "24875000",
+       "symbol": "USDC"
+     }
+
+[05] poster · sic_post_task(25, worker=worker) — postAndAssign
+     {
+       "ok": true,
+       "taskId": "1",
+       "txHash": "0x33e572ff1d59e96025a65c39180650f296e5849271a67c49127683970100d74a",
+       "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+       "amount": "25.000000",
+       "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+       "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
+       "deadline": "2026-12-20T19:12:06.000Z"
+     }
+
+[06] worker · sic_list_tasks(status=Assigned)
+     {
+       "count": 1,
+       "tasks": [
+         {
+           "id": "1",
+           "status": "Assigned",
+           "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+           "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+           "amount": "25.000000",
+           "amountBaseUnits": "25000000",
+           "feeBps": 50,
+           "deadline": "2026-12-20T19:12:06.000Z",
+           "postedAt": "2026-12-20T18:12:07.000Z",
+           "submittedAt": null,
+           "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
+           "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+         }
+       ]
+     }
+
+[07] worker · sic_read_task(1)
+     {
+       "id": "1",
+       "status": "Assigned",
+       "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+       "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+       "amount": "25.000000",
+       "amountBaseUnits": "25000000",
+       "feeBps": 50,
+       "deadline": "2026-12-20T19:12:06.000Z",
+       "postedAt": "2026-12-20T18:12:07.000Z",
+       "submittedAt": null,
+       "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
+       "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     }
+
+[08] worker · sic_submit_result(1)
+     {
+       "ok": true,
+       "taskId": "1",
+       "txHash": "0x0ddba6618849ef8f507c2da76a517e6a7774b26449c5524960e87b9ddbebb235",
+       "resultHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+       "status": "Submitted"
+     }
+
+[09] poster · re-read task 1 and check resultHash
+     {
+       "onchainResultHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+       "hashOfReceivedResult": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+       "matches": true,
+       "hashIfTampered": "0xe1508b6e46401c524abff25fb0beb18d48220160d640325596c2f40f5520a86c",
+       "tamperedWouldMatch": false
+     }
+
+[10] poster · sic_accept_task(1) — releases 24.875 to worker, 0.125 fee
+     {
+       "ok": true,
+       "taskId": "1",
+       "txHash": "0x56f4b81a4f65d9a053e769a155011cdd0b53613060931225748882a6a4fb3d46",
+       "status": "Accepted"
+     }
+
+[11] Balances after Task A
+     {
+       "poster": "9975.000000",
+       "worker": "24.875000",
+       "treasury": "0.125000"
+     }
+
+[12] poster · sic_post_task(25, worker=worker) — task B
+     {
+       "ok": true,
+       "taskId": "2",
+       "txHash": "0xb514e4b5fc1ef3e37871f58bd32a050437c86b4ad2ade4e8c0e334ba58d3ae5a",
+       "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+       "amount": "25.000000",
+       "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+       "specHash": "0x5d521a08c4de73ea1586bf4ea5eac66e0c7573c6455ef62e932e1c323e227693",
+       "deadline": "2026-12-20T20:12:06.000Z"
+     }
+
+[13] worker · sic_submit_result(2)
+     {
+       "ok": true,
+       "taskId": "2",
+       "txHash": "0x76e4348c049e9341999b185cabd8dba5f7481bdbf56776d67603bb7bc427b2c7",
+       "resultHash": "0x521c27ee417f1159ace144a4b7615ada63b7cd50b185b37eb6d2c5fc6d29b0cb",
+       "status": "Submitted"
+     }
+
+[14] poster+worker · task C (3) posted and submitted — used for the refused-accept guard
+     {
+       "taskId": "3"
+     }
+
+[15] anvil · review window elapsed
+     {
+       "evm_increaseTime": 259201,
+       "note": "local chain only"
+     }
+
+[16] worker · sic_finalize_task(2) — anyone may settle after the window
+     {
+       "ok": true,
+       "taskId": "2",
+       "txHash": "0xdd66adfe632d8265271cc0fad69366c846cf1e037c35f49e203fcea6962db347",
+       "status": "Accepted"
+     }
+
+[17] guard · worker calls sic_accept_task on its own submission (must be refused)
+     {
+       "refused": true,
+       "error": "The contract function \"acceptTask\" reverted.\n\nError: NotPoster()\n \nContract Call:\n  address:   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\n  function:  acceptTask(uint256 taskId)\n  args:                (3)\n  sender:    0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65\n\nDocs: https://viem.sh/docs/contract/wr"
+     }
+
+[18] guard · tool ceiling (maxTaskUsdc=100)
+     {
+       "ok": false,
+       "error": "Amount 101.000000 exceeds the tool ceiling of 100.000000 USDC (maxTaskUsdc)."
+     }
+
+[19] Final balances and deltas (USDC)
+     {
+       "end": {
+         "poster": "9925.000000",
+         "worker": "49.750000",
+         "treasury": "0.250000"
+       },
+       "delta": {
+         "poster": -75,
+         "worker": 49.75,
+         "treasury": 0.25
+       },
+       "note": "three tasks posted: two settled (A accept, B finalize), C left Submitted after the refused accept"
+     }
+
+[20] Conservation check (poster delta + worker delta + treasury delta + still escrowed)
+     {
+       "posterDelta": -75,
+       "workerDelta": 49.75,
+       "treasuryDelta": 0.25,
+       "stillEscrowed": 25,
+       "sum": 0
+     }
+
+ALL CHECKS PASSED

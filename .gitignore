@@ -1,0 +1,5 @@
+node_modules/
+.sic-upstream/
+dist/
+*.log
+.env
