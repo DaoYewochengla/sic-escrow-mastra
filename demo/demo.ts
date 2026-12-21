@@ -8,8 +8,15 @@
  *
  * Task A: quote -> postAndAssign -> worker submits -> poster re-hashes -> accept  -> worker paid
  * Task B: quote -> postAndAssign -> worker submits -> review window passes -> finalize -> worker paid
+ * Task D: post open (no worker) -> worker claims -> worker submits -> poster accepts -> worker paid
+ * Task E: post open (no worker) -> deadline passes with no submission -> refund -> poster made whole
  * Guard : a worker-side write set cannot call sic_accept_task; a non-poster accept is rejected by the
- *         contract; a tampered result fails the poster's own hash check so no payout is made.
+ *         contract; a tampered result fails the poster's own hash check so no payout is made;
+ *         the poster cannot claim its own open task; refund before the deadline and refund of a
+ *         Submitted task are both rejected by the contract.
+ *
+ * All six write tools are exercised: sic_post_task, sic_claim_task, sic_submit_result,
+ * sic_accept_task, sic_finalize_task, sic_refund_task.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -30,6 +37,9 @@ const SPEC_A = "Summarise the attached CSV extract and reply with the total of c
 const RESULT_A = "Summary: 4 rows read, column C summed. total=42";
 const SPEC_B = "Same as task A, second run (finalize path).";
 const RESULT_B = "Summary: 4 rows read, column C summed. total=42 (run 2)";
+const SPEC_D = "Open task: clean the attached CSV and reply with the total of column C as 'total=<number>'.";
+const RESULT_D = "Summary: 4 rows read, cleaned, column C summed. total=42 (open claim)";
+const SPEC_E = "Open task nobody picks up (refund path after the deadline).";
 
 function readBroadcast(): { escrow: Address; usdc: Address } {
   const p = path.join(UPSTREAM, "broadcast", "DeployLocal.s.sol", "31337", "run-latest.json");
@@ -170,10 +180,63 @@ async function main() {
   await call(worker, "sic_submit_result", { taskId: taskC, result: RESULT_B });
   step("poster+worker · task C (3) posted and submitted — used for the refused-accept guard", { taskId: taskC });
 
+  // ---------------------------------------------------------------- Task D: open task, claimed by the worker
+  const postedD = await call(poster, "sic_post_task", { amountUsdc: AMOUNT, spec: SPEC_D, deadlineMinutes: 60 });
+  step("poster · sic_post_task(25, no worker) — open task D", postedD);
+  assert(postedD.ok && postedD.taskId === "4" && postedD.worker === null, "task D should be open task id 4 with no worker");
+  const taskD: string = postedD.taskId;
+
+  // The poster must not be able to claim its own task (contract: PosterCannotWork).
+  let selfClaimError: string | null = null;
+  try {
+    await call(poster, "sic_claim_task", { taskId: taskD });
+    selfClaimError = null;
+  } catch (err) {
+    selfClaimError = String((err as Error).message ?? err).slice(0, 300);
+  }
+  step("guard · poster calls sic_claim_task on its own open task (must be refused)", { refused: selfClaimError !== null, error: selfClaimError });
+  assert(selfClaimError !== null, "the poster must not be able to claim its own task");
+
+  const openList = await call(worker, "sic_list_tasks", { status: "Open" });
+  step("worker · sic_list_tasks(status=Open)", openList);
+  assert(openList.tasks.some((t: any) => t.id === taskD), "open task D must be visible to the worker");
+
+  const claimedD = await call(worker, "sic_claim_task", { taskId: taskD });
+  step("worker · sic_claim_task(4) — first-come claim", claimedD);
+  assert(claimedD.ok && claimedD.status === "Assigned", "task D must be Assigned after the worker claims it");
+
+  const submittedD = await call(worker, "sic_submit_result", { taskId: taskD, result: RESULT_D });
+  step("worker · sic_submit_result(4)", submittedD);
+  assert(submittedD.status === "Submitted", "task D must be Submitted after the worker submits");
+
+  const readD = await call(poster, "sic_read_task", { taskId: taskD });
+  assert(readD.worker.toLowerCase() === workerAddr.toLowerCase(), "the claimer must be recorded as task D's worker");
+  assert(readD.resultHash === hashPayload(RESULT_D), "task D resultHash must match the submitted result");
+
+  const acceptedD = await call(poster, "sic_accept_task", { taskId: taskD });
+  step("poster · sic_accept_task(4) — releases 24.875 to the claiming worker, 0.125 fee", acceptedD);
+  assert(acceptedD.status === "Accepted", "task D must be Accepted after the poster accepts");
+
+  // ---------------------------------------------------------------- Task E: nobody delivers, deadline passes, refund
+  const postedE = await call(poster, "sic_post_task", { amountUsdc: "10", spec: SPEC_E, deadlineMinutes: 15 });
+  step("poster · sic_post_task(10, no worker, 15 min deadline) — open task E that stays unclaimed", postedE);
+  assert(postedE.ok && postedE.taskId === "5" && postedE.worker === null, "task E should be open task id 5");
+  const taskE: string = postedE.taskId;
+
+  let earlyRefundError: string | null = null;
+  try {
+    await call(poster, "sic_refund_task", { taskId: taskE });
+    earlyRefundError = null;
+  } catch (err) {
+    earlyRefundError = String((err as Error).message ?? err).slice(0, 300);
+  }
+  step("guard · sic_refund_task(5) before the deadline (must be refused: DeadlineNotReached)", { refused: earlyRefundError !== null, error: earlyRefundError });
+  assert(earlyRefundError !== null, "a refund before the deadline must be rejected");
+
   const reviewWindow = BigInt(config.reviewWindowSeconds);
   await rpc("evm_increaseTime", [Number(reviewWindow) + 1]);
   await rpc("evm_mine");
-  step("anvil · review window elapsed", { evm_increaseTime: Number(reviewWindow) + 1, note: "local chain only" });
+  step("anvil · review window elapsed (covers task B's review window and task E's 15 min deadline)", { evm_increaseTime: Number(reviewWindow) + 1, note: "local chain only" });
 
   const finalizedB = await call(worker, "sic_finalize_task", { taskId: taskB });
   step("worker · sic_finalize_task(2) — anyone may settle after the window", finalizedB);
@@ -193,6 +256,25 @@ async function main() {
   const taskCCheck = await call(poster, "sic_read_task", { taskId: taskC });
   assert(taskCCheck.status === "Submitted", "task C must still be Submitted after the refused accept");
 
+  // A task with a Submitted result cannot be refunded: only Open/Assigned tasks past their deadline are.
+  let refundSubmittedError: string | null = null;
+  try {
+    await call(poster, "sic_refund_task", { taskId: taskC });
+    refundSubmittedError = null;
+  } catch (err) {
+    refundSubmittedError = String((err as Error).message ?? err).slice(0, 300);
+  }
+  step("guard · sic_refund_task(3) on a Submitted task (must be refused: NotRefundable)", { refused: refundSubmittedError !== null, error: refundSubmittedError });
+  assert(refundSubmittedError !== null, "a Submitted task must not be refundable");
+
+  // Task E: 15 min deadline is long past on the local chain, nobody submitted -> full refund, no fee.
+  const refundedE = await call(poster, "sic_refund_task", { taskId: taskE });
+  step("poster · sic_refund_task(5) — deadline passed with no submission, 10 USDC returned", refundedE);
+  assert(refundedE.ok && refundedE.status === "Refunded", "task E must be Refunded");
+  const readE = await call(poster, "sic_read_task", { taskId: taskE });
+  step("poster · sic_read_task(5) after refund", readE);
+  assert(readE.status === "Refunded" && Number(readE.amount) === 0, "task E must be Refunded with amount cleared");
+
   const overCap = await call(poster, "sic_post_task", { amountUsdc: "101", spec: "too much", deadlineMinutes: 30 });
   step("guard · tool ceiling (maxTaskUsdc=100)", overCap);
   assert(overCap.ok === false, "an amount over the tool ceiling must be refused without sending a transaction");
@@ -208,7 +290,10 @@ async function main() {
     worker: Number(end.worker) - Number(start.worker),
     treasury: Number(end.treasury) - Number(start.treasury),
   };
-  step("Final balances and deltas (USDC)", { end, delta, note: "three tasks posted: two settled (A accept, B finalize), C left Submitted after the refused accept" });
+  step("Final balances and deltas (USDC)", {
+    end, delta,
+    note: "five tasks posted: A (accept), B (finalize), D (claim + accept) paid out; E refunded in full after its deadline; C left Submitted after the refused accept",
+  });
 
   const cfgNow = await call(poster, "sic_config");
   const escrowed = Number(cfgNow.totalEscrowed);
@@ -218,7 +303,10 @@ async function main() {
   });
   assert(Math.abs(sum) < 1e-9, `USDC must be conserved, delta sum including escrow was ${sum}`);
   assert(escrowed === 25, `task C's 25 USDC must still be in escrow, got ${escrowed}`);
-  assert(delta.worker > 0 && delta.treasury > 0, "worker and treasury must both receive USDC");
+  assert(Number(end.poster) === 9900, `poster should end at 9900 (E fully refunded), got ${end.poster}`);
+  assert(Math.abs(delta.worker - 74.625) < 1e-9, `worker should net 3 x 24.875 = 74.625, got ${delta.worker}`);
+  assert(Math.abs(delta.treasury - 0.375) < 1e-9, `treasury should hold 3 x 0.125 = 0.375, got ${delta.treasury}`);
+  assert(delta.poster === -100, `poster delta should be -100 (4 x 25, E refunded), got ${delta.poster}`);
 
   console.log("\nALL CHECKS PASSED");
 }

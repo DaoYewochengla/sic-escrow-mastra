@@ -40,10 +40,19 @@ Requirements: Node 20+, and Foundry (`anvil`, `forge`, `cast`) on the `PATH` or 
 | 07-08 | worker `sic_read_task` → `sic_submit_result` | task 1 `Submitted`, `resultHash` on-chain |
 | 09 | poster re-hashes the result it received | on-chain hash matches the real result and **not** a tampered one |
 | 10 | `sic_accept_task(1)` | `Accepted`; worker +24.875, treasury +0.125 |
-| 12-15 | task 2 → review window elapses (local `evm_increaseTime`) → `sic_finalize_task(2)` | worker paid again without the poster acting |
-| 16-17 | worker calls `sic_accept_task` on its own submission | **refused**; task stays `Submitted`, no payout |
-| 18 | `sic_post_task(101)` with `maxTaskUsdc: 100` | **refused** in the tool layer, no transaction sent |
-| 19-20 | final balances | poster −75, worker +49.75, treasury +0.25, 25 still escrowed → sums to 0 |
+| 12-14 | task 2 → submit; task 3 → submit (kept `Submitted` for the guards) | task 2 awaits its review window |
+| 15-16 | `sic_post_task(25)` **without** `worker` → open task 4; poster calls `sic_claim_task(4)` | open task created; self-claim **refused** (`PosterCannotWork`) |
+| 17-19 | worker lists `Open` tasks → `sic_claim_task(4)` → `sic_submit_result(4)` | first-come claim: `Assigned` → `Submitted` |
+| 20 | poster `sic_accept_task(4)` | `Accepted`; claiming worker +24.875, treasury +0.125 |
+| 21-22 | `sic_post_task(10)` open task 5 (15 min deadline); `sic_refund_task(5)` immediately | refund **refused** (`DeadlineNotReached`) |
+| 23 | review window elapses (local `evm_increaseTime`) → `sic_finalize_task(2)` | worker paid again without the poster acting; task 5's deadline has also passed |
+| 25 | worker calls `sic_accept_task` on its own submission (task 3) | **refused**; task stays `Submitted`, no payout |
+| 26 | `sic_refund_task(3)` on a `Submitted` task | **refused** (`NotRefundable`) |
+| 27-28 | `sic_refund_task(5)` after its deadline with no submission | `Refunded`, 10 USDC back to the poster, no fee |
+| 29 | `sic_post_task(101)` with `maxTaskUsdc: 100` | **refused** in the tool layer, no transaction sent |
+| 30-31 | final balances and conservation check | poster 9900, worker +74.625, treasury +0.375, 25 still escrowed → sums to 0 |
+
+All six write tools (`sic_post_task`, `sic_claim_task`, `sic_submit_result`, `sic_accept_task`, `sic_finalize_task`, `sic_refund_task`) are exercised in the run, together with the read tools and the refusal paths above.
 
 ## Tools
 
