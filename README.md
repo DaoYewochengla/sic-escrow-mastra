@@ -30,7 +30,8 @@ Requirements: Node 20+, and Foundry (`anvil`, `forge`, `cast`) on the `PATH` or 
 
 ### What the demo shows
 
-`docs/demo-output.txt` is the complete captured run. In short:
+`docs/demo-output.txt` is the complete captured run; [`docs/writeup.md`](docs/writeup.md) is the short
+integration write-up (adapter shape, safety gates, upstream #128/#129, limits). In short:
 
 | # | Step | Result |
 |---|------|--------|
