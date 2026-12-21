@@ -95,7 +95,13 @@ export async function createSicTools(config: SicToolsConfig = {}): Promise<SicTo
     arbiter: c.arbiter,
   });
 
+  // Field names are normalized across every tool in this package: the task id is
+  // always `taskId` and the lifecycle state is always the *name* (`statusName`).
+  // `id` and `status` are kept as aliases so callers written against the upstream
+  // `sic_read_task` / `sic_list_tasks` shapes keep working (see upstream #128/#129).
   const serializeTask = (t: TaskView) => ({
+    taskId: t.id.toString(),
+    statusName: t.statusName,
     id: t.id.toString(),
     status: t.statusName,
     poster: t.poster,

@@ -71,6 +71,8 @@ All six write tools (`sic_post_task`, `sic_claim_task`, `sic_submit_result`, `si
 
 Amounts in tool input are **whole USDC as decimal strings** (`"25"`, `"0.5"`), never base units. Tool output is plain JSON with both forms, e.g. `{ "amount": "25.000000", "amountBaseUnits": "25000000" }`.
 
+**Task fields are normalized.** Every task object a tool returns carries `taskId` (string) and `statusName` (the lifecycle name: `Open`, `Assigned`, `Submitted`, `Completed`, `Cancelled`, `Refunded`). `id` and `status` are kept as aliases of the same values so code written against the raw upstream `sic_read_task` / `sic_list_tasks` shapes still works. This avoids the `status === "Assigned"` vs `status === 2` and `id` vs `taskId` traps reported upstream in siccfo/sic-escrow#128 and #129 — a tool call can't return the wrong answer because of a field name here.
+
 ## Use it in a Mastra agent
 
 ```ts
