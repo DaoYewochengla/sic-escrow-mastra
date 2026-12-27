@@ -72,12 +72,12 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "1",
-       "txHash": "0xe59dd7b3ec26faf94593033aef90891e5af9595d47932a4568af10d1a32255f1",
+       "txHash": "0x4d3321236bd705bbcc21cbcd21291fe3db915f6d0837fb6a3210da7f709aea1b",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
        "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
-       "deadline": "2026-12-27T01:32:08.000Z"
+       "deadline": "2026-12-27T19:52:44.000Z"
      }
 
 [06] worker · sic_list_tasks(status=Assigned)
@@ -94,8 +94,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
            "amount": "25.000000",
            "amountBaseUnits": "25000000",
            "feeBps": 50,
-           "deadline": "2026-12-27T01:32:08.000Z",
-           "postedAt": "2026-12-27T00:32:09.000Z",
+           "deadline": "2026-12-27T19:52:44.000Z",
+           "postedAt": "2026-12-27T18:52:45.000Z",
            "submittedAt": null,
            "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
            "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -114,8 +114,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "amount": "25.000000",
        "amountBaseUnits": "25000000",
        "feeBps": 50,
-       "deadline": "2026-12-27T01:32:08.000Z",
-       "postedAt": "2026-12-27T00:32:09.000Z",
+       "deadline": "2026-12-27T19:52:44.000Z",
+       "postedAt": "2026-12-27T18:52:45.000Z",
        "submittedAt": null,
        "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -183,12 +183,12 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "2",
-       "txHash": "0x69e1e077901827f82aa4fc8c30e1ebc1ab987ff96d0d92b1ce5cebc81d3da919",
+       "txHash": "0x9400b05d6ac64b274b0d12c7aeff89602557208d86dfc78864bf7eac1eda7f1e",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
        "specHash": "0x5d521a08c4de73ea1586bf4ea5eac66e0c7573c6455ef62e932e1c323e227693",
-       "deadline": "2026-12-27T02:32:08.000Z"
+       "deadline": "2026-12-27T20:52:44.000Z"
      }
 
 [14] worker · sic_submit_result(2)
@@ -209,12 +209,12 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "4",
-       "txHash": "0x48040dc58cbf58ad4849c0a06b247ac2bb88af1e110e91e229b63b840c944ef8",
+       "txHash": "0x92c6c37cef78bb692e8ade380bc7b849ea76ff29b28d70975970c8686e91d8ca",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": null,
        "specHash": "0x8f8653cecc926264fd545056a5a451420e65edf7ee735f9d60a795742de937a6",
-       "deadline": "2026-12-27T01:32:09.000Z"
+       "deadline": "2026-12-27T19:52:45.000Z"
      }
 
 [17] guard · poster calls sic_claim_task on its own open task (must be refused)
@@ -237,8 +237,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
            "amount": "25.000000",
            "amountBaseUnits": "25000000",
            "feeBps": 50,
-           "deadline": "2026-12-27T01:32:09.000Z",
-           "postedAt": "2026-12-27T00:32:19.000Z",
+           "deadline": "2026-12-27T19:52:45.000Z",
+           "postedAt": "2026-12-27T18:52:55.000Z",
            "submittedAt": null,
            "specHash": "0x8f8653cecc926264fd545056a5a451420e65edf7ee735f9d60a795742de937a6",
            "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -275,12 +275,12 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "5",
-       "txHash": "0xbde63d2573cd516130f016a2f6cce3680549807427908a7e57006458a6e4329c",
+       "txHash": "0xcaa36acf1ed1ed765c02c72f1f815bc3b97028b3e4b71012b0e022191505c468",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "10.000000",
        "worker": null,
        "specHash": "0x9efe876ed7690c21bcbba3bce2c7e51e4bf5374bb300a6ac05f75a42806d01e9",
-       "deadline": "2026-12-27T00:47:09.000Z"
+       "deadline": "2026-12-27T19:07:45.000Z"
      }
 
 [23] guard · sic_refund_task(5) before the deadline (must be refused: DeadlineNotReached)
@@ -334,8 +334,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "amount": "0.000000",
        "amountBaseUnits": "0",
        "feeBps": 50,
-       "deadline": "2026-12-27T00:47:09.000Z",
-       "postedAt": "2026-12-27T00:32:24.000Z",
+       "deadline": "2026-12-27T19:07:45.000Z",
+       "postedAt": "2026-12-27T18:53:00.000Z",
        "submittedAt": null,
        "specHash": "0x9efe876ed7690c21bcbba3bce2c7e51e4bf5374bb300a6ac05f75a42806d01e9",
        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
