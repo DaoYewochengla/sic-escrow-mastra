@@ -20,13 +20,18 @@ npm run demo
 
 `npm run demo` (`scripts/run-demo.sh`) does the whole thing:
 
-1. clones the upstream SIC repo into `.sic-upstream/` and installs its pinned forge libraries
-   (`forge-std v1.11.0`, `openzeppelin-contracts v5.3.0`);
+1. fetches the upstream SIC repo at a **pinned commit** (`748dba11`) into `.sic-upstream/` — HTTPS tarball
+   first, plain `git clone` as fallback — together with its pinned forge libraries
+   (`forge-std v1.11.0`, `openzeppelin-contracts v5.3.0`); override with `SIC_UPSTREAM_SHA=...`;
 2. starts **local Anvil** (chain id 31337, port 18545 — override with `SIC_DEMO_PORT`);
 3. deploys `MockUSDC` + `SICEscrow` with the upstream `script/DeployLocal.s.sol` (Anvil account #0, a public test key);
 4. runs `demo/demo.ts` with two Mastra tool sets: **poster** = Anvil account #3 (funded with 10,000 mock USDC), **worker** = Anvil account #4.
 
 Requirements: Node 20+, and Foundry (`anvil`, `forge`, `cast`) on the `PATH` or in `FOUNDRY_BIN`. No private keys of yours, no real funds, no model key.
+
+Clean-clone check (2026-12-28, Node 24.18, Foundry 1.11.0): `git clone` → `npm install` → `npm run demo`
+fetches upstream `748dba11`, installs both forge libs, deploys, and ends with `ALL CHECKS PASSED` (32 steps).
+Everything after the fetch is offline: no RPC provider, no model key, no real funds.
 
 ### What the demo shows
 

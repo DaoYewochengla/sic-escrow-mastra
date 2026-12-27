@@ -18,9 +18,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# Pinned upstream commit the demo was last run against.
-SIC_UPSTREAM_REPO="${SIC_UPSTREAM_REPO:-https://github.com/siccfo/sic-escrow.git}"
-SIC_UPSTREAM_COMMIT="${SIC_UPSTREAM_COMMIT:-main}"
+# Pinned upstream commit the demo was last verified against (override with SIC_UPSTREAM_SHA).
+SIC_UPSTREAM_SLUG="${SIC_UPSTREAM_SLUG:-siccfo/sic-escrow}"
+SIC_UPSTREAM_REPO="${SIC_UPSTREAM_REPO:-https://github.com/${SIC_UPSTREAM_SLUG}.git}"
+SIC_UPSTREAM_SHA="${SIC_UPSTREAM_SHA:-748dba11d6abe08a79dd68070b35c719f764ca9f}"
 UPSTREAM="$ROOT/.sic-upstream"
 
 if [[ -n "${FOUNDRY_BIN:-}" ]]; then export PATH="${FOUNDRY_BIN}:${PATH}"; fi
@@ -38,18 +39,58 @@ for cmd in node npm anvil forge cast; do
   fi
 done
 
-if [[ ! -d "$UPSTREAM" ]]; then
-  echo "Fetching upstream SIC repository ($SIC_UPSTREAM_COMMIT) into .sic-upstream"
+# Download helper: HTTPS tarball with retries (no git required).
+dl() { # url dest
+  curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors --connect-timeout 20 -o "$2" "$1"
+}
+
+if [[ ! -f "$UPSTREAM/foundry.toml" || ! -d "$UPSTREAM/script" ]]; then
+  rm -rf "$UPSTREAM"
   mkdir -p "$UPSTREAM"
-  if ! git clone --depth 1 --branch "$SIC_UPSTREAM_COMMIT" "$SIC_UPSTREAM_REPO" "$UPSTREAM" 2>/dev/null; then
-    git clone --depth 1 "$SIC_UPSTREAM_REPO" "$UPSTREAM"
+  fetched=0
+  if command -v curl >/dev/null 2>&1 && dl "https://codeload.github.com/${SIC_UPSTREAM_SLUG}/tar.gz/${SIC_UPSTREAM_SHA}" ".sic-upstream.tgz"; then
+    echo "Fetching upstream SIC repository (${SIC_UPSTREAM_SHA:0:8}) into .sic-upstream (tarball)"
+    tar -xzf ".sic-upstream.tgz" -C "$UPSTREAM" --strip-components=1 && fetched=1
+    rm -f ".sic-upstream.tgz"
+  fi
+  if [[ "$fetched" -ne 1 ]]; then
+    echo "Tarball fetch failed; falling back to git clone ${SIC_UPSTREAM_REPO}"
+    for _ in 1 2 3; do
+      rm -rf "$UPSTREAM"
+      if git clone --quiet "$SIC_UPSTREAM_REPO" "$UPSTREAM"; then
+        if [[ -n "$SIC_UPSTREAM_SHA" ]]; then
+          ( cd "$UPSTREAM" && git checkout --quiet "$SIC_UPSTREAM_SHA" ) || echo "Warning: could not check out ${SIC_UPSTREAM_SHA}; using the default branch" >&2
+        fi
+        fetched=1
+        break
+      fi
+      sleep 3
+    done
+  fi
+  if [[ "$fetched" -ne 1 || ! -f "$UPSTREAM/foundry.toml" ]]; then
+    echo "Could not fetch the upstream SIC repository. Check network access to github.com / codeload.github.com and retry." >&2
+    exit 1
   fi
 fi
 
-if [[ ! -d "$UPSTREAM/lib/forge-std" || ! -d "$UPSTREAM/lib/openzeppelin-contracts" ]]; then
-  echo "Installing the pinned forge libs (forge-std v1.11.0, openzeppelin-contracts v5.3.0)"
-  ( cd "$UPSTREAM" && forge install --no-git foundry-rs/forge-std@v1.11.0 OpenZeppelin/openzeppelin-contracts@v5.3.0 )
-fi
+lib_present() { [[ -d "$UPSTREAM/lib/$1" && -n "$(ls -A "$UPSTREAM/lib/$1" 2>/dev/null)" ]]; }
+
+fetch_lib() { # name slug tag
+  local name="$1" slug="$2" tag="$3"
+  if lib_present "$name"; then return 0; fi
+  echo "Installing pinned forge lib ${name} (${tag})"
+  mkdir -p "$UPSTREAM/lib/$name"
+  if command -v curl >/dev/null 2>&1 && dl "https://codeload.github.com/${slug}/tar.gz/refs/tags/${tag}" ".lib-${name}.tgz"; then
+    tar -xzf ".lib-${name}.tgz" -C "$UPSTREAM/lib/$name" --strip-components=1
+    rm -f ".lib-${name}.tgz"
+  else
+    rm -rf "$UPSTREAM/lib/$name"
+    ( cd "$UPSTREAM" && forge install --no-git "${slug}@${tag}" )
+  fi
+}
+
+fetch_lib forge-std foundry-rs/forge-std v1.11.0
+fetch_lib openzeppelin-contracts OpenZeppelin/openzeppelin-contracts v5.3.0
 
 if [[ ! -d "$ROOT/node_modules" ]]; then
   echo "Installing npm dependencies"
