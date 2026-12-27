@@ -91,6 +91,24 @@ With a key in `DEEPSEEK_API_KEY` the same tools are driven by a real model as Ma
 submit, correctly, since SIC stores only `specHash` and no read tool returned the spec text. Off-chain
 text ↔ on-chain hash verification was the missing read tool.
 
+## Read-only check against the live Base mainnet escrow (`npm run demo:mainnet`)
+
+The same tools, pointed at the real deployment (`SICEscrow` `0x6a156b…a472` on Base, chain 8453,
+RPC `https://mainnet.base.org`), with no key and no write tool registered. `docs/mainnet-readonly.txt`
+is the captured run (14/14 checks):
+
+- `mainnet: true` without `SIC_MAINNET=true` throws; with the flag, only the 5 read tool ids exist and
+  calling `sic_post_task` throws;
+- `sic_config` returns `SICEscrow-0.3.0`, fee 50 bps, review window 259 200 s, `nextTaskId=12`,
+  `totalEscrowed=0.000000` — and the escrow's USDC `balanceOf` equals `totalEscrowed`;
+- `sic_list_tasks` decodes all 11 on-chain tasks (all Accepted, all 0-USDC) into the normalised view:
+  `taskId`, `statusName ∈ STATUS_NAMES`, `specHash`/`resultHash` 32 bytes, ISO timestamps;
+- `sic_read_task(#11)` agrees with the list entry; `sic_quote(25)` → fee 0.125, worker net 24.875.
+
+Two things this showed that a local Anvil cannot: the field names really match the deployed v0.3
+contract, and the escrow currently holds nothing (every historical task was a zero-value test), so a
+25 USDC bounty would be the first funded task on it.
+
 ## Known limits
 
 - `npm run demo` drives the tool objects directly: deterministic, no model key needed. `npm run

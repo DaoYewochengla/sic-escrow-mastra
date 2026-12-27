@@ -28,7 +28,8 @@
     "test": "node --import tsx --test test/*.test.mjs",
     "demo": "bash scripts/run-demo.sh",
     "demo:agent": "DEMO_ENTRY=demo/agent-demo.ts bash scripts/run-demo.sh",
-    "demo:files": "tsx demo/demo.ts"
+    "demo:files": "tsx demo/demo.ts",
+    "demo:mainnet": "tsx demo/mainnet-readonly.ts --mainnet"
   },
   "dependencies": {
     "@mastra/core": "^1.91.0",

@@ -1,0 +1,42 @@
+
+> sic-escrow-mastra@0.2.0 demo:mainnet
+> tsx demo/mainnet-readonly.ts --mainnet
+
+SIC + Mastra — read-only mainnet check
+rpc=https://mainnet.base.org  escrow=0x6a156bb17046cb941b79ac7691b242163f98a472  usdc=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+
+PASS  mainnet refused without SIC_MAINNET=true
+PASS  read-only surface: no write tool registered  — ids=sic_config,sic_quote,sic_list_tasks,sic_read_task,sic_verify_text
+PASS  sic_post_task is unreachable
+
+-- sic_config --
+chainId=8453  version=SICEscrow-0.3.0  feeBps=50  maxFeeBps=99  reviewWindowSeconds=259200  nextTaskId=12  totalEscrowed=0.000000 USDC  maxTaskAmount=100.000000  maxTotalEscrowed=1000.000000  newTasksPaused=false  mainnetEnabled=true
+PASS  chainId is 8453 (Base mainnet)
+PASS  escrow address matches the live SIC escrow
+PASS  symbol/decimals read from the token  — USDC/6
+PASS  feeBps within maxFeeBps
+PASS  nextTaskId read
+PASS  escrow USDC balance equals totalEscrowed  — 0.000000 USDC
+
+-- sic_list_tasks: 11 task(s) on chain --
+  #1  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0xBeA0…4615  postedAt=2026-12-04T07:48:33Z  deadline=2026-12-04T08:48:32Z  resultHash=0x1450…f9e8
+  #2  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0x93Be…e867  postedAt=2026-12-05T15:34:09Z  deadline=2026-12-19T15:33:28Z  resultHash=0x7ff7…7970
+  #3  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0x1088…e8F1  postedAt=2026-12-05T15:34:11Z  deadline=2026-12-19T15:33:28Z  resultHash=0xe4db…e861
+  #4  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0x1088…e8F1  postedAt=2026-12-05T15:34:35Z  deadline=2026-12-19T15:33:28Z  resultHash=0x8e86…aa2d
+  #5  Accepted    0.000000 USDC  (0 base)  poster=0x3Bd3…0710  worker=0x226e…2588  postedAt=2026-12-18T12:29:50Z  deadline=2026-12-19T12:29:49Z  resultHash=0x2920…42e6
+  #6  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0x86d8…893d  postedAt=2026-12-18T16:01:17Z  deadline=2027-01-01T16:01:12Z  resultHash=0x5573…d593
+  #7  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0xDadF…7f84  postedAt=2026-12-18T16:02:02Z  deadline=2027-01-01T16:01:12Z  resultHash=0xf33d…e251
+  #8  Accepted    0.000000 USDC  (0 base)  poster=0xBFCa…FaAa  worker=0x63f1…F862  postedAt=2026-12-18T16:02:07Z  deadline=2027-01-01T16:01:12Z  resultHash=0x723f…9c0c
+  #9  Accepted    0.000000 USDC  (0 base)  poster=0xfA7d…A4b8  worker=0x63f1…F862  postedAt=2026-12-18T17:34:35Z  deadline=2026-12-19T17:34:31Z  resultHash=0x3ee2…d11f
+  #10  Accepted    0.000000 USDC  (0 base)  poster=0x160e…0285  worker=0x32fd…1226  postedAt=2026-12-26T00:16:21Z  deadline=2026-12-26T01:16:19Z  resultHash=0xbf3b…ce03
+  #11  Accepted    0.000000 USDC  (0 base)  poster=0x160e…0285  worker=0x32fd…1226  postedAt=2026-12-26T00:17:20Z  deadline=2026-12-26T01:17:18Z  resultHash=0xbf3b…ce03
+PASS  every task has taskId + statusName (normalised view)
+PASS  every statusName is in STATUS_NAMES
+PASS  every specHash/resultHash is bytes32
+
+PASS  sic_read_task(#11) agrees with sic_list_tasks  — statusName=Accepted poster=0x160e…0285
+
+-- sic_quote(25 USDC) -- fee=0.125000  workerNet=24.875000  (50 bps)
+PASS  quote of 25 USDC nets 24.875 at 50 bps
+
+RESULT: 14/14 checks passed

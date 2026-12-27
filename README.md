@@ -148,6 +148,31 @@ Three independent things must all be true before a mainnet write can happen:
 
 Local Anvil (31337), 1337 and Base Sepolia (84532) work without any of that.
 
+## Read-only run against Base mainnet
+
+```bash
+npm run demo:mainnet    # = tsx demo/mainnet-readonly.ts --mainnet
+```
+
+Read-only: no key is loaded and the write tools are never created, so `sic_post_task` is not
+reachable even by name. It builds the tools against the live escrow
+(`0x6a156bb17046cb941b79ac7691b242163f98a472`, USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`,
+RPC `https://mainnet.base.org`) and then:
+
+1. checks the gate: `mainnet: true` without `SIC_MAINNET=true` throws;
+2. checks the read-only surface: only the 5 read tools exist, calling `sic_post_task` throws;
+3. calls `sic_config` (version, fee, caps, review window, paused flags) and cross-checks the
+   escrow's USDC balance against `totalEscrowed`;
+4. calls `sic_list_tasks` and decodes every on-chain task into the normalised view — `taskId`,
+   `statusName` in `STATUS_NAMES`, `specHash`/`resultHash` are 32-byte values;
+5. calls `sic_read_task` on the newest id and compares it with the list entry, and `sic_quote(25)`
+   (fee 0.125, worker net 24.875).
+
+Captured output: [`docs/mainnet-readonly.txt`](./docs/mainnet-readonly.txt). At the time of the run
+(2026-12-27) the live contract was `SICEscrow-0.3.0`, `nextTaskId=12`, `totalEscrowed=0.000000`,
+and all 11 historical tasks were Accepted 0-USDC runs — the adapter reads and normalises them, and
+the escrow balance matches `totalEscrowed` exactly.
+
 ## Tests
 
 ```bash
