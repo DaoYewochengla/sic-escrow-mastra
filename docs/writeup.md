@@ -75,10 +75,27 @@ chain and drives two Mastra tool sets — a **poster** and a **worker** — thro
   over-cap task (101 USDC) refused in the tool layer with no transaction sent;
 - conservation check: poster 9900 / worker +74.625 / treasury +0.375 / 25 still escrowed — sums to 0.
 
+## Model-in-the-loop run (`npm run demo:agent`)
+
+With a key in `DEEPSEEK_API_KEY` the same tools are driven by a real model as Mastra Agent tool calls
+(two agents, separate wallets and tool sets). `docs/agent-demo-output.txt` is the captured run:
+
+- the worker computes the answer itself (`total=81`), verifies the off-chain spec against `specHash`
+  with `sic_verify_text`, and submits; the poster verifies the delivery against `resultHash` and accepts;
+  worker +24.875, treasury +0.125;
+- second task: the text handed to the poster is altered in transit (`total=55` → `total=64`), the
+  poster's `sic_verify_text` returns `match=false`, it refuses to accept; after the review window it
+  calls `sic_finalize_task` so the honest worker is still paid.
+
+`sic_verify_text` was added because the first run of this demo failed: the worker agent refused to
+submit, correctly, since SIC stores only `specHash` and no read tool returned the spec text. Off-chain
+text ↔ on-chain hash verification was the missing read tool.
+
 ## Known limits
 
-- The demo drives the tool objects directly: it is deterministic and needs no model key. A
-  model-in-the-loop run is the natural next step once a key is available in CI.
+- `npm run demo` drives the tool objects directly: deterministic, no model key needed. `npm run
+  demo:agent` covers the model-in-the-loop path but needs an OpenAI-compatible key and is not part of
+  the offline test suite (the model may choose different (valid) tool orders between runs).
 - SIC is AI-reviewed, not independently audited, capped at 100 USDC per task and 1,000 USDC total,
   with a 0.50% fee on payouts — the adapter does not change those rules, it only exposes them.
 - Read-only mainnet reads work without any gate; only writes are gated.

@@ -7,7 +7,7 @@ This package exposes SIC to [Mastra](https://mastra.ai) agents as `createTool` t
 - Read-only by default. Write tools are **not registered at all** unless you pass `allowWrites: true`.
 - Base mainnet is refused unless you pass `mainnet: true` **and** set `SIC_MAINNET=true`.
 - Private keys are read from `SIC_PRIVATE_KEY` and never printed or returned by a tool.
-- Needs a model key? **No.** The demo drives the tool objects directly, so it is deterministic and offline.
+- Needs a model key? **No** for `npm run demo` — it drives the tool objects directly, so it is deterministic and offline. The optional `npm run demo:agent` adds a real model (see below).
 
 > SIC is AI-reviewed only, **not independently audited**, capped at 100 USDC per task and 1,000 USDC locked in total, and the founding team earns a 0.50% fee on payouts. Read [the upstream README](https://github.com/siccfo/sic-escrow) before putting real USDC in. Test on local Anvil first.
 
@@ -55,6 +55,31 @@ integration write-up (adapter shape, safety gates, upstream #128/#129, limits). 
 
 All six write tools (`sic_post_task`, `sic_claim_task`, `sic_submit_result`, `sic_accept_task`, `sic_finalize_task`, `sic_refund_task`) are exercised in the run, together with the read tools and the refusal paths above.
 
+## Model-in-the-loop demo (real LLM, optional)
+
+`npm run demo:agent` runs the same local Anvil + deploy step, then lets a **real model** drive the tools as
+Mastra Agent tool calls — no scripted invocations. Two agents, each with its own wallet and its own tool set:
+poster = Anvil #3, worker = Anvil #4. It needs an OpenAI-compatible key in `DEEPSEEK_API_KEY`
+(model `deepseek/deepseek-flash`; override with `SIC_MODEL_ID` / `SIC_MODEL_URL`). The key is never printed.
+
+Captured run: [`docs/agent-demo-output.txt`](docs/agent-demo-output.txt).
+
+| Task | What the model does on its own | Result |
+|------|-------------------------------|--------|
+| 1 · happy path | poster quotes, then `sic_post_task(..., worker)`; worker reads the task, checks the off-chain spec with `sic_verify_text(kind="spec")`, computes `total=81` itself, submits `total=81`; poster checks the delivery with `sic_verify_text(kind="result")`, gets `match=true`, then calls `sic_accept_task` | worker +24.875, treasury +0.125, poster 9975 |
+| 2 · tampered delivery | worker submits `total=55`; the text handed to the poster is changed in transit to `total=64`; the poster's `sic_verify_text` returns `match=false` and it does **not** accept; once the review window has elapsed the poster calls `sic_finalize_task` | stays `Submitted` while disputed, ends `Accepted`, worker +24.875 |
+
+**Why `sic_verify_text` exists.** In the first run of this demo the worker agent *refused to submit*. Its
+reason: SIC stores only `specHash`, and no read tool returns the spec text, so it could not know what work was
+being asked for, and it would not invent a deliverable. That refusal is correct behaviour and it exposed a real
+gap: the spec and the result travel off-chain, so an agent needs a way to check an off-chain text against the
+on-chain commitment. `sic_verify_text` closes the loop for both sides — the worker checks the spec before
+working, the poster checks the delivery before paying. It is read-only and sends nothing.
+
+Limits: public Anvil keys, mock USDC, local chain only. The model can still pick a wrong tool or argument; the
+harness asserts the happy path and the refusal and aborts if the model accepts a mismatch. The deliverable is
+model-written text; only its hash is stored by the contract.
+
 ## Tools
 
 | Tool | Kind | What it does |
@@ -63,6 +88,7 @@ All six write tools (`sic_post_task`, `sic_claim_task`, `sic_submit_result`, `si
 | `sic_quote` | read | fee and worker net for an amount in USDC (locks nothing) |
 | `sic_list_tasks` | read | every task, optionally filtered by status |
 | `sic_read_task` | read | one task: status, parties, amount, `specHash`, `resultHash`, deadline |
+| `sic_verify_text` | read | hash an off-chain text and compare it with a task's on-chain `specHash` / `resultHash` → `{ match }` |
 | `sic_post_task` | write | lock USDC; `postAndAssign` when `worker` is given |
 | `sic_claim_task` | write | claim an open task as the worker |
 | `sic_submit_result` | write | submit a result (only its hash goes on-chain) |
@@ -92,7 +118,7 @@ const agent = new Agent({
   name: "sic-worker",
   instructions: "Find open SIC tasks for CSV cleanups, claim them, submit the result text.",
   model: "openai/gpt-4o-mini",           // any Mastra-supported model
-  tools: sic.tools,                        // 4 read tools, or 10 with allowWrites: true
+  tools: sic.tools,                        // 5 read tools, or 11 with allowWrites: true
 });
 
 const out = await agent.generate("List the open SIC tasks and quote 25 USDC.");

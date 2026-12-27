@@ -11,14 +11,14 @@ const ESCROW = process.env.SIC_ESCROW_ADDRESS;
 const USDC = process.env.SIC_USDC_ADDRESS;
 const live = Boolean(RPC && ESCROW && USDC);
 
-test("tool id contract: 4 read, 6 write", () => {
-  assert.equal(SIC_TOOL_IDS.read.length, 4);
+test("tool id contract: 5 read, 6 write", () => {
+  assert.equal(SIC_TOOL_IDS.read.length, 5);
   assert.equal(SIC_TOOL_IDS.write.length, 6);
   assert.ok(SIC_TOOL_IDS.read.includes("sic_quote"));
   assert.ok(SIC_TOOL_IDS.write.includes("sic_accept_task"));
 });
 
-test("live: read-only set registers exactly the 4 read tools", { skip: live ? false : "no SIC_RPC_URL / SIC_ESCROW_ADDRESS / SIC_USDC_ADDRESS" }, async () => {
+test("live: read-only set registers exactly the 5 read tools", { skip: live ? false : "no SIC_RPC_URL / SIC_ESCROW_ADDRESS / SIC_USDC_ADDRESS" }, async () => {
   const set = await createSicTools({ rpcUrl: RPC, escrow: ESCROW, usdc: USDC });
   assert.deepEqual(set.ids, [...SIC_TOOL_IDS.read]);
   assert.equal(set.writeIds.length, 0);

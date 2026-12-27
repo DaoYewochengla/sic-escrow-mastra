@@ -35,7 +35,7 @@ export type SicToolSet = {
   writeIds: string[];
 };
 
-const READ_IDS = ["sic_config", "sic_quote", "sic_list_tasks", "sic_read_task"] as const;
+const READ_IDS = ["sic_config", "sic_quote", "sic_list_tasks", "sic_read_task", "sic_verify_text"] as const;
 const WRITE_IDS = [
   "sic_post_task",
   "sic_claim_task",
@@ -188,6 +188,23 @@ export async function createSicTools(config: SicToolsConfig = {}): Promise<SicTo
       "Read one SIC task by id: status, amounts, parties, specHash, resultHash, deadline. Read-only.",
     inputSchema: z.object({ taskId }),
     execute: async ({ taskId: id }) => serializeTask(await reader.readTask(parseId(id))),
+  });
+
+  tools.sic_verify_text = createTool({
+    id: "sic_verify_text",
+    description:
+      "Check whether a piece of off-chain text is the one a task committed on-chain. Recomputes the hash of the text and compares it with specHash (kind='spec') or resultHash (kind='result'). Read-only; nothing is sent or stored. Use it before doing work on a spec you received out-of-band, and before accepting a delivery.",
+    inputSchema: z.object({
+      taskId,
+      text: z.string().min(1).describe("The off-chain text you received: the task spec, or the delivered result."),
+      kind: z.enum(["spec", "result"]).default("result").describe("Which on-chain commitment to check against."),
+    }),
+    execute: async ({ taskId: id, text, kind }) => {
+      const t = await reader.readTask(parseId(id));
+      const onchainHash = kind === "spec" ? t.specHash : t.resultHash;
+      const textHash = hashPayload(text);
+      return { taskId: t.id.toString(), kind, onchainHash, textHash, match: onchainHash === textHash };
+    },
   });
 
   // --------------------------------------------------------------- write tools

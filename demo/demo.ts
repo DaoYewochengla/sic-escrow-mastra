@@ -106,7 +106,7 @@ async function main() {
     withWrites: poster.ids,
     readOnlyDefault: readerOnly.ids,
   });
-  assert(readerOnly.ids.length === 4 && readerOnly.writeIds.length === 0, "read-only set must expose exactly 4 read tools");
+  assert(readerOnly.ids.length === 5 && readerOnly.writeIds.length === 0, "read-only set must expose exactly 5 read tools");
   assert(readerOnly.tools.sic_accept_task === undefined, "read-only set must not register write tools");
 
   const config = await call(poster, "sic_config");
@@ -152,6 +152,12 @@ async function main() {
     tamperedWouldMatch: afterSubmit.resultHash === tamperedA,
   });
   assert(afterSubmit.resultHash === expectedA && afterSubmit.resultHash !== tamperedA, "poster hash check must pass for the real result and fail for a tampered one");
+
+  const vResult = await call(poster, "sic_verify_text", { taskId: taskA, text: RESULT_A, kind: "result" });
+  const vTampered = await call(poster, "sic_verify_text", { taskId: taskA, text: RESULT_A.replace("42", "999"), kind: "result" });
+  const vSpec = await call(poster, "sic_verify_text", { taskId: taskA, text: SPEC_A, kind: "spec" });
+  step("poster · sic_verify_text(1) — honest result, tampered result, spec", { vResult, vTampered, vSpec });
+  assert(vResult.match === true && vTampered.match === false && vSpec.match === true, "sic_verify_text must accept the honest texts and reject the tampered one");
 
   const acceptedA = await call(poster, "sic_accept_task", { taskId: taskA });
   step("poster · sic_accept_task(1) — releases 24.875 to worker, 0.125 fee", acceptedA);

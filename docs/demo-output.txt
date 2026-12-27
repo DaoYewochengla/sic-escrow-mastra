@@ -1,6 +1,6 @@
 Starting Anvil on http://127.0.0.1:18545
 Deploying MockUSDC + SICEscrow (script/DeployLocal.s.sol) on chain 31337
-Running the two-agent Mastra demo
+Running the two-agent Mastra demo (demo/demo.ts)
 SIC + Mastra two-agent demo
 rpc http://127.0.0.1:18545  chain 31337
 escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f032d93F642f64180aa3
@@ -12,6 +12,7 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
          "sic_quote",
          "sic_list_tasks",
          "sic_read_task",
+         "sic_verify_text",
          "sic_post_task",
          "sic_claim_task",
          "sic_submit_result",
@@ -23,7 +24,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
          "sic_config",
          "sic_quote",
          "sic_list_tasks",
-         "sic_read_task"
+         "sic_read_task",
+         "sic_verify_text"
        ]
      }
 
@@ -70,12 +72,12 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "1",
-       "txHash": "0xdc6a8ea86cdb1f51d568fa1e0b42e4bea14ee41fe87e73cdb9f4ad23f5947dc3",
+       "txHash": "0xe59dd7b3ec26faf94593033aef90891e5af9595d47932a4568af10d1a32255f1",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
        "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
-       "deadline": "2026-12-21T16:31:21.000Z"
+       "deadline": "2026-12-27T01:32:08.000Z"
      }
 
 [06] worker · sic_list_tasks(status=Assigned)
@@ -92,8 +94,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
            "amount": "25.000000",
            "amountBaseUnits": "25000000",
            "feeBps": 50,
-           "deadline": "2026-12-21T16:31:21.000Z",
-           "postedAt": "2026-12-21T15:31:22.000Z",
+           "deadline": "2026-12-27T01:32:08.000Z",
+           "postedAt": "2026-12-27T00:32:09.000Z",
            "submittedAt": null,
            "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
            "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -112,8 +114,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "amount": "25.000000",
        "amountBaseUnits": "25000000",
        "feeBps": 50,
-       "deadline": "2026-12-21T16:31:21.000Z",
-       "postedAt": "2026-12-21T15:31:22.000Z",
+       "deadline": "2026-12-27T01:32:08.000Z",
+       "postedAt": "2026-12-27T00:32:09.000Z",
        "submittedAt": null,
        "specHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -123,7 +125,7 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
      {
        "ok": true,
        "taskId": "1",
-       "txHash": "0x72c45b6aab36b0d43dbcde7140a9b656b00d6a3e212d01a3f77001f89261a069",
+       "txHash": "0xf9bcd491a2f37cee4c302dd299f29d6ea86aff4dd8d10e3ffe86c83acea7dbc2",
        "resultHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
        "status": "Submitted"
      }
@@ -137,66 +139,91 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "tamperedWouldMatch": false
      }
 
-[10] poster · sic_accept_task(1) — releases 24.875 to worker, 0.125 fee
+[10] poster · sic_verify_text(1) — honest result, tampered result, spec
+     {
+       "vResult": {
+         "taskId": "1",
+         "kind": "result",
+         "onchainHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+         "textHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+         "match": true
+       },
+       "vTampered": {
+         "taskId": "1",
+         "kind": "result",
+         "onchainHash": "0xe3d1df9f2f1c48f0eed2f47ae30e2abd827c14224fdb7420fa22835dbbf448e8",
+         "textHash": "0xe1508b6e46401c524abff25fb0beb18d48220160d640325596c2f40f5520a86c",
+         "match": false
+       },
+       "vSpec": {
+         "taskId": "1",
+         "kind": "spec",
+         "onchainHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
+         "textHash": "0x9ab20f3094f68e2f3d7b5807a0497c44558cea31f206445fad2d04b91bbb518a",
+         "match": true
+       }
+     }
+
+[11] poster · sic_accept_task(1) — releases 24.875 to worker, 0.125 fee
      {
        "ok": true,
        "taskId": "1",
-       "txHash": "0xa5d3526a699f13d96b371f2debdb58c1d9f96498e38283146853ba8fa4e6afad",
+       "txHash": "0x007e71cf03dc29dc334f77795b3a6cecec4a2673d73c41a8a33a9b98e0e76d3c",
        "status": "Accepted"
      }
 
-[11] Balances after Task A
+[12] Balances after Task A
      {
        "poster": "9975.000000",
        "worker": "24.875000",
        "treasury": "0.125000"
      }
 
-[12] poster · sic_post_task(25, worker=worker) — task B
+[13] poster · sic_post_task(25, worker=worker) — task B
      {
        "ok": true,
        "taskId": "2",
-       "txHash": "0x611bc02b43581e4d22f981549909f3afe44733de1386b41bb88a93fb4be9608c",
+       "txHash": "0x69e1e077901827f82aa4fc8c30e1ebc1ab987ff96d0d92b1ce5cebc81d3da919",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
        "specHash": "0x5d521a08c4de73ea1586bf4ea5eac66e0c7573c6455ef62e932e1c323e227693",
-       "deadline": "2026-12-21T17:31:21.000Z"
+       "deadline": "2026-12-27T02:32:08.000Z"
      }
 
-[13] worker · sic_submit_result(2)
+[14] worker · sic_submit_result(2)
      {
        "ok": true,
        "taskId": "2",
-       "txHash": "0x7365f6ccda1ca53e8be7dbd0c0e88ae5a4eb02f12fbcaf69e947c1d7fb2cf5f4",
+       "txHash": "0xbd98d9c709c4c3ca90d26c61355603c044c3ad18dc5b9fed36ce20abe7ea6ae3",
        "resultHash": "0x521c27ee417f1159ace144a4b7615ada63b7cd50b185b37eb6d2c5fc6d29b0cb",
        "status": "Submitted"
      }
 
-[14] poster+worker · task C (3) posted and submitted — used for the refused-accept guard
+[15] poster+worker · task C (3) posted and submitted — used for the refused-accept guard
      {
        "taskId": "3"
      }
 
-[15] poster · sic_post_task(25, no worker) — open task D
+[16] poster · sic_post_task(25, no worker) — open task D
      {
        "ok": true,
        "taskId": "4",
-       "txHash": "0x8dbf0bf968ddf2a934ea39075860014821c0baaac5d06bd455d45fcad31cccab",
+       "txHash": "0x48040dc58cbf58ad4849c0a06b247ac2bb88af1e110e91e229b63b840c944ef8",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "25.000000",
        "worker": null,
        "specHash": "0x8f8653cecc926264fd545056a5a451420e65edf7ee735f9d60a795742de937a6",
-       "deadline": "2026-12-21T16:31:22.000Z"
+       "deadline": "2026-12-27T01:32:09.000Z"
      }
 
-[16] guard · poster calls sic_claim_task on its own open task (must be refused)
+[17] guard · poster calls sic_claim_task on its own open task (must be refused)
      {
        "refused": true,
        "error": "The contract function \"claimTask\" reverted.\n\nError: PosterCannotWork()\n \nContract Call:\n  address:   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\n  function:  claimTask(uint256 taskId)\n  args:               (4)\n  sender:    0x90F79bf6EB2c4f870365E785982E1f101E93b906\n\nDocs: https://viem.sh/docs/contrac"
      }
 
-[17] worker · sic_list_tasks(status=Open)
+[18] worker · sic_list_tasks(status=Open)
      {
        "count": 1,
        "tasks": [
@@ -210,8 +237,8 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
            "amount": "25.000000",
            "amountBaseUnits": "25000000",
            "feeBps": 50,
-           "deadline": "2026-12-21T16:31:22.000Z",
-           "postedAt": "2026-12-21T15:31:32.000Z",
+           "deadline": "2026-12-27T01:32:09.000Z",
+           "postedAt": "2026-12-27T00:32:19.000Z",
            "submittedAt": null,
            "specHash": "0x8f8653cecc926264fd545056a5a451420e65edf7ee735f9d60a795742de937a6",
            "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
@@ -219,84 +246,84 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        ]
      }
 
-[18] worker · sic_claim_task(4) — first-come claim
+[19] worker · sic_claim_task(4) — first-come claim
      {
        "ok": true,
        "taskId": "4",
-       "txHash": "0xbf685a243ef351b364d87ea8d5628e2ceafc53e617f87dadb473f796268871c8",
+       "txHash": "0x9e10fb511933a328ac781bb29bd5bb51d2e43dc53361ffd99e356ca7f134589f",
        "status": "Assigned"
      }
 
-[19] worker · sic_submit_result(4)
+[20] worker · sic_submit_result(4)
      {
        "ok": true,
        "taskId": "4",
-       "txHash": "0xd45660d8bc5e1adf1b94e00e71c90b944e8f5dac7c48810d0a1e98faa73978a3",
+       "txHash": "0xfc197bc527aad5a4a35a9b3a3200738f762edc3ebfa247bf9602d602c665516b",
        "resultHash": "0x58f267cbd11b55502e002c3c72a39c39eac71410d379f6e4e2fa6a7090504da9",
        "status": "Submitted"
      }
 
-[20] poster · sic_accept_task(4) — releases 24.875 to the claiming worker, 0.125 fee
+[21] poster · sic_accept_task(4) — releases 24.875 to the claiming worker, 0.125 fee
      {
        "ok": true,
        "taskId": "4",
-       "txHash": "0xcfe42a7be701ef6c02635631df533bf231f8053251264c00826952c959a19bb7",
+       "txHash": "0xabc7a7f6b615a87aa2092b768f7812ae8d624352a425f927fbb4a12676dce840",
        "status": "Accepted"
      }
 
-[21] poster · sic_post_task(10, no worker, 15 min deadline) — open task E that stays unclaimed
+[22] poster · sic_post_task(10, no worker, 15 min deadline) — open task E that stays unclaimed
      {
        "ok": true,
        "taskId": "5",
-       "txHash": "0xb03a6727858e5df5204dc0d92d373bdeafbec3e4861ae70b99d4b9e98fd38da5",
+       "txHash": "0xbde63d2573cd516130f016a2f6cce3680549807427908a7e57006458a6e4329c",
        "poster": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
        "amount": "10.000000",
        "worker": null,
        "specHash": "0x9efe876ed7690c21bcbba3bce2c7e51e4bf5374bb300a6ac05f75a42806d01e9",
-       "deadline": "2026-12-21T15:46:22.000Z"
+       "deadline": "2026-12-27T00:47:09.000Z"
      }
 
-[22] guard · sic_refund_task(5) before the deadline (must be refused: DeadlineNotReached)
+[23] guard · sic_refund_task(5) before the deadline (must be refused: DeadlineNotReached)
      {
        "refused": true,
        "error": "The contract function \"refundTask\" reverted.\n\nError: DeadlineNotReached()\n \nContract Call:\n  address:   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\n  function:  refundTask(uint256 taskId)\n  args:                (5)\n  sender:    0x90F79bf6EB2c4f870365E785982E1f101E93b906\n\nDocs: https://viem.sh/docs/co"
      }
 
-[23] anvil · review window elapsed (covers task B's review window and task E's 15 min deadline)
+[24] anvil · review window elapsed (covers task B's review window and task E's 15 min deadline)
      {
        "evm_increaseTime": 259201,
        "note": "local chain only"
      }
 
-[24] worker · sic_finalize_task(2) — anyone may settle after the window
+[25] worker · sic_finalize_task(2) — anyone may settle after the window
      {
        "ok": true,
        "taskId": "2",
-       "txHash": "0x4934ab61584bbccd432bc8b65206ea4af935ad021cd3b550717feb16f6833ec2",
+       "txHash": "0x6720b50362f59a4ed0e7552bda165479ddcb465665ef7fd3aad69bffc76a6155",
        "status": "Accepted"
      }
 
-[25] guard · worker calls sic_accept_task on its own submission (must be refused)
+[26] guard · worker calls sic_accept_task on its own submission (must be refused)
      {
        "refused": true,
        "error": "The contract function \"acceptTask\" reverted.\n\nError: NotPoster()\n \nContract Call:\n  address:   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\n  function:  acceptTask(uint256 taskId)\n  args:                (3)\n  sender:    0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65\n\nDocs: https://viem.sh/docs/contract/wr"
      }
 
-[26] guard · sic_refund_task(3) on a Submitted task (must be refused: NotRefundable)
+[27] guard · sic_refund_task(3) on a Submitted task (must be refused: NotRefundable)
      {
        "refused": true,
        "error": "The contract function \"refundTask\" reverted.\n\nError: NotRefundable(uint8 current)\n                    (3)\n \nContract Call:\n  address:   0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512\n  function:  refundTask(uint256 taskId)\n  args:                (3)\n  sender:    0x90F79bf6EB2c4f870365E785982E1f101E93b90"
      }
 
-[27] poster · sic_refund_task(5) — deadline passed with no submission, 10 USDC returned
+[28] poster · sic_refund_task(5) — deadline passed with no submission, 10 USDC returned
      {
        "ok": true,
        "taskId": "5",
-       "txHash": "0x8ce9700a894feb7f20f3cd610c3e49bb8f5992d682d0841db9ee98f813bc725e",
+       "txHash": "0x82a6a09a234303de1ee76452a744cd6060f9622c41177c35a6b937280dbf1c5a",
        "status": "Refunded"
      }
 
-[28] poster · sic_read_task(5) after refund
+[29] poster · sic_read_task(5) after refund
      {
        "taskId": "5",
        "statusName": "Refunded",
@@ -307,20 +334,20 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "amount": "0.000000",
        "amountBaseUnits": "0",
        "feeBps": 50,
-       "deadline": "2026-12-21T15:46:22.000Z",
-       "postedAt": "2026-12-21T15:31:37.000Z",
+       "deadline": "2026-12-27T00:47:09.000Z",
+       "postedAt": "2026-12-27T00:32:24.000Z",
        "submittedAt": null,
        "specHash": "0x9efe876ed7690c21bcbba3bce2c7e51e4bf5374bb300a6ac05f75a42806d01e9",
        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
      }
 
-[29] guard · tool ceiling (maxTaskUsdc=100)
+[30] guard · tool ceiling (maxTaskUsdc=100)
      {
        "ok": false,
        "error": "Amount 101.000000 exceeds the tool ceiling of 100.000000 USDC (maxTaskUsdc)."
      }
 
-[30] Final balances and deltas (USDC)
+[31] Final balances and deltas (USDC)
      {
        "end": {
          "poster": "9900.000000",
@@ -335,7 +362,7 @@ escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f0
        "note": "five tasks posted: A (accept), B (finalize), D (claim + accept) paid out; E refunded in full after its deadline; C left Submitted after the refused accept"
      }
 
-[31] Conservation check (poster delta + worker delta + treasury delta + still escrowed)
+[32] Conservation check (poster delta + worker delta + treasury delta + still escrowed)
      {
        "posterDelta": -100,
        "workerDelta": 74.625,

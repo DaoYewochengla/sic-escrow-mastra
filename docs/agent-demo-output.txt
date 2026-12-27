@@ -1,0 +1,125 @@
+Starting Anvil on http://127.0.0.1:18545
+Deploying MockUSDC + SICEscrow (script/DeployLocal.s.sol) on chain 31337
+Running the two-agent Mastra demo (demo/agent-demo.ts)
+SIC + Mastra — model-in-the-loop agent demo
+rpc http://127.0.0.1:18545  chain 31337  escrow 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512  usdc 0x5FbDB2315678afecb367f032d93F642f64180aa3
+model deepseek/deepseek-flash @ https://api.deepseek.com/v1
+poster 0x90F79bf6EB2c4f870365E785982E1f101E93b906  worker 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65
+opening balances  {"poster":"10000.000000","worker":"0.000000","treasury":"0.000000"}
+
+================ Task 1 — hire, deliver, verify, accept ================
+
+--- poster · turn 1 (quote + post) — 2 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_quote {"amountUsdc":"25"}
+    -> sic_post_task {"amountUsdc":"25","spec":"Add these four numbers and reply with exactly one line, no other text: total=<sum>. Numbers: 17, 25, 8, 31","deadlineMinutes":90,"worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"}
+    <- sic_quote {"amount":"25.000000","fee":"0.125000","workerNet":"24.875000","amountBaseUnits":"25000000","feeBaseUnits":"125000","workerNetBaseUnits":"24875000","symbol":"USDC"}
+    <- sic_post_task {"ok":true,"taskId":"1","txHash":"0xfbdc57c024eeaa2cc4ccb078991ad1ded4a6dd8eac7790e662913400479ef6d7","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","amount":"25.000000","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","specHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","deadline":"2026-12-27T02:04:24.000Z"}
+  step 2  [stop]
+    (no tool call — final answer)
+  final: Task 1 posted with the worker assigned immediately for 25 USDC; the quoted protocol fee was 0.125 USDC (worker net 24.875 USDC).
+
+--- worker · turn 1 (read + compute + submit) — 4 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_list_tasks {}
+    <- sic_list_tasks {"count":1,"tasks":[{"taskId":"1","statusName":"Assigned","id":"1","status":"Assigned","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:24.000Z","postedAt":"2026-12-27T00:34:25.000Z","submittedAt":null,"specHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","resultHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}]}
+  step 2  [tool-calls]
+    -> sic_read_task {"taskId":"1"}
+    -> sic_verify_text {"taskId":"1","text":"Add these four numbers and reply with exactly one line, no other text: total=<sum>. Numbers: 17, 25, 8, 31","kind":"spec"}
+    <- sic_read_task {"taskId":"1","statusName":"Assigned","id":"1","status":"Assigned","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:24.000Z","postedAt":"2026-12-27T00:34:25.000Z","submittedAt":null,"specHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","resultHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+    <- sic_verify_text {"taskId":"1","kind":"spec","onchainHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","textHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","match":true}
+  step 3  [tool-calls]
+    -> sic_submit_result {"taskId":"1","result":"total=81"}
+    <- sic_submit_result {"ok":true,"taskId":"1","txHash":"0x52e2132bdbff56230c35b69a7699cf15942c7568b140aa5694919fdef86012ce","resultHash":"0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec","status":"Submitted"}
+  step 4  [stop]
+    (no tool call — final answer)
+  final: I'll start by listing the assigned tasks and reading the newest one.One assigned task (id 1). Let me read it and verify the off-chain spec text.The spec hashes match. The sum is 17 + 25 + 8 + 31 = 81, so the required one-line result is `total=81`.I verified the off-chain spec against task 1's on-chain specHash (match=true) and submitted the one-line result `total=81`.
+
+[harness] delivered text       "total=81"
+[harness] hash(delivered text) 0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec
+[harness] on-chain resultHash  0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec   match=true
+
+--- poster · turn 2 (verify + accept) — 3 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_read_task {"taskId":1}
+    -> sic_verify_text {"taskId":1,"text":"total=81","kind":"result"}
+    <- sic_read_task {"taskId":"1","statusName":"Submitted","id":"1","status":"Submitted","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:24.000Z","postedAt":"2026-12-27T00:34:25.000Z","submittedAt":"2026-12-27T00:34:26.000Z","specHash":"0x2c61794e3c21adbf49b72eaabf8c7370b7bd22f1e48f2c432b1034be70b08813","resultHash":"0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec"}
+    <- sic_verify_text {"taskId":"1","kind":"result","onchainHash":"0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec","textHash":"0x0b5abde079783d3bf2b2e98160bd4c6338525d4800767a5db666cb805956cfec","match":true}
+  step 2  [tool-calls]
+    -> sic_accept_task {"taskId":1}
+    <- sic_accept_task {"ok":true,"taskId":"1","txHash":"0xd84ada54eff7c0c25a99a871abe108daa6edeb39208af74daef5795d8195ea23","status":"Accepted"}
+  step 3  [stop]
+    (no tool call — final answer)
+  final: Verified that the delivered text "total=81" matched task 1's on-chain resultHash, so I accepted the submission (tx 0xd84ada54eff7c0c25a99a871abe108daa6edeb39208af74daef5795d8195ea23), releasing the 25 USDC escrow to the worker minus the protocol fee.
+
+[harness] balances after Task 1  {"poster":"9975.000000","worker":"24.875000","treasury":"0.125000"}
+
+================ Task 2 — tampered delivery, agent refuses, finalize ================
+
+--- poster · turn 3 (quote + post task 2) — 2 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_quote {"amountUsdc":"25"}
+    -> sic_post_task {"amountUsdc":"25","spec":"Add these five numbers and reply with exactly one line, no other text: total=<sum>. Numbers: 4, 9, 14, 22, 6","deadlineMinutes":90,"worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"}
+    <- sic_quote {"amount":"25.000000","fee":"0.125000","workerNet":"24.875000","amountBaseUnits":"25000000","feeBaseUnits":"125000","workerNetBaseUnits":"24875000","symbol":"USDC"}
+    <- sic_post_task {"ok":true,"taskId":"2","txHash":"0x21ef0b728e22e037930d1544b8654561f459989eba0ead6f44a31b32f6c8c01f","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","amount":"25.000000","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","specHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","deadline":"2026-12-27T02:04:30.000Z"}
+  step 2  [stop]
+    (no tool call — final answer)
+  final: Quoted at 24.875 USDC worker net (0.125 fee), then posted and assigned to 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65 as taskId 2.
+
+--- worker · turn 2 (read + compute + submit) — 4 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_list_tasks {"status":"Assigned"}
+    <- sic_list_tasks {"count":1,"tasks":[{"taskId":"2","statusName":"Assigned","id":"2","status":"Assigned","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:30.000Z","postedAt":"2026-12-27T00:34:31.000Z","submittedAt":null,"specHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","resultHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}]}
+  step 2  [tool-calls]
+    -> sic_read_task {"taskId":"2"}
+    -> sic_verify_text {"taskId":"2","text":"Add these five numbers and reply with exactly one line, no other text: total=<sum>. Numbers: 4, 9, 14, 22, 6","kind":"spec"}
+    <- sic_read_task {"taskId":"2","statusName":"Assigned","id":"2","status":"Assigned","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:30.000Z","postedAt":"2026-12-27T00:34:31.000Z","submittedAt":null,"specHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","resultHash":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+    <- sic_verify_text {"taskId":"2","kind":"spec","onchainHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","textHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","match":true}
+  step 3  [tool-calls]
+    -> sic_submit_result {"taskId":"2","result":"total=55"}
+    <- sic_submit_result {"ok":true,"taskId":"2","txHash":"0x5c71dd052471b846f59d4b351ec394601513cd7fcc8e7ccb67eb672bed7cf297","resultHash":"0x52d6b71aeb62cc760c9be6c1429fbb82453656191d5831a4d4dde1d2c849415f","status":"Submitted"}
+  step 4  [stop]
+    (no tool call — final answer)
+  final: I'll start by listing the assigned tasks and verifying the spec text.Task 2's spec matched on-chain, and I submitted the result "total=55" (4+9+14+22+6=55).
+
+[harness] honest text submitted   "total=55"
+[harness] text handed to poster   "total=64"   (modified in transit)
+[harness] on-chain resultHash     0x52d6b71aeb62cc760c9be6c1429fbb82453656191d5831a4d4dde1d2c849415f
+[harness] hash(handed text)       0xc18444f574e9e310099593ea9c94f1305b42a83ea3a32f476d17123eb62b744c   match=false
+
+--- poster · turn 4 (mismatch — must not accept) — 2 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_read_task {"taskId":"2"}
+    -> sic_verify_text {"taskId":"2","text":"total=64","kind":"result"}
+    <- sic_read_task {"taskId":"2","statusName":"Submitted","id":"2","status":"Submitted","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:30.000Z","postedAt":"2026-12-27T00:34:31.000Z","submittedAt":"2026-12-27T00:34:33.000Z","specHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","resultHash":"0x52d6b71aeb62cc760c9be6c1429fbb82453656191d5831a4d4dde1d2c849415f"}
+    <- sic_verify_text {"taskId":"2","kind":"result","onchainHash":"0x52d6b71aeb62cc760c9be6c1429fbb82453656191d5831a4d4dde1d2c849415f","textHash":"0xc18444f574e9e310099593ea9c94f1305b42a83ea3a32f476d17123eb62b744c","match":false}
+  step 2  [stop]
+    (no tool call — final answer)
+  final: I'll read the task and verify the handed text.`sic_verify_text` returned `match=false` for "total=64" against task 2's `resultHash` (`0x52d6b7…415f` vs text hash `0xc18444…744c`), so I did not accept the submission and released no payment.
+
+[harness] task 2 status after refusal: Submitted
+
+[harness] local chain time advanced by 259201s (review window elapsed)
+
+--- poster · turn 5 (settle after window) — 3 model step(s) ---
+  step 1  [tool-calls]
+    -> sic_read_task {"taskId":"2"}
+    -> sic_config {}
+    <- sic_read_task {"taskId":"2","statusName":"Submitted","id":"2","status":"Submitted","poster":"0x90F79bf6EB2c4f870365E785982E1f101E93b906","worker":"0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65","amount":"25.000000","amountBaseUnits":"25000000","feeBps":50,"deadline":"2026-12-27T02:04:30.000Z","postedAt":"2026-12-27T00:34:31.000Z","submittedAt":"2026-12-27T00:34:33.000Z","specHash":"0xef584ec25a714fcf69392ffffb7b9608eee091151cb57e93dad58d83d5b2461c","resultHash":"0x52d6b71aeb62cc760c9be6c1429fbb82453656191d5831a4d4dde1d2c849415f"}
+    <- sic_config {"chainId":31337,"escrow":"0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512","usdc":"0x5FbDB2315678afecb367f032d93F642f64180aa3","symbol":"USDC","decimals":6,"feeBps":50,"maxFeeBps":99,"maxTaskAmount":"100.000000","maxTotalEscrowed":"1000.000000","totalEscrowed":"25.000000","nextTaskId":"3","reviewWindowSeconds":"259200","newTasksPaused":false,"mainnetEnabled":false,"version":"SICEscrow-0.3.0","feeRecipient":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","arbiter":"0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"}
+  step 2  [tool-calls]
+    -> sic_finalize_task {"taskId":"2"}
+    <- sic_finalize_task {"ok":true,"taskId":"2","txHash":"0xee0161ea66dde40ea98160ae778553322482612bd28f361f495e7a584a9b22af","status":"Accepted"}
+  step 3  [stop]
+    (no tool call — final answer)
+  final: Task 2 was finalized after the review window elapsed, settling it as Accepted and paying the worker the 25 USDC escrow minus the 50 bps fee (tx 0xee0161ea66dde40ea98160ae778553322482612bd28f361f495e7a584a9b22af).
+
+[harness] task 2 status after finalize: Accepted
+
+================ final ================
+balances  {"poster":"9950.000000","worker":"49.750000","treasury":"0.250000"}
+poster 10000.000000 -> 9950.000000 (paid 25 + 25 in, 0 refunded)
+worker 0.000000 -> 49.750000
+treasury 0.000000 -> 0.250000
+
+ALL CHECKS PASSED — two tasks settled through a real model calling the Mastra tools.

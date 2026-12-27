@@ -94,7 +94,7 @@ echo "Deploying MockUSDC + SICEscrow (script/DeployLocal.s.sol) on chain 31337"
   echo "Deploy failed. Log:" >&2; tail -n 30 "${TMPDIR:-/tmp}/sic-mastra-deploy.log" >&2; exit 1;
 }
 
-echo "Running the two-agent Mastra demo"
+echo "Running the two-agent Mastra demo (${DEMO_ENTRY:-demo/demo.ts})"
 UPSTREAM_DIR_NATIVE="$UPSTREAM"
 if command -v cygpath >/dev/null 2>&1; then UPSTREAM_DIR_NATIVE="$(cygpath -w "$UPSTREAM")"; fi
-SIC_RPC_URL="$RPC" SIC_UPSTREAM_DIR="$UPSTREAM_DIR_NATIVE" npx tsx demo/demo.ts
+SIC_RPC_URL="$RPC" SIC_UPSTREAM_DIR="$UPSTREAM_DIR_NATIVE" npx tsx "${DEMO_ENTRY:-demo/demo.ts}"
