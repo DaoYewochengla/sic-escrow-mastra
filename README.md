@@ -193,6 +193,17 @@ SIC_ESCROW_ADDRESS=<from the broadcast> SIC_USDC_ADDRESS=<from the broadcast> np
 
 What is covered: default read-only; env vars cannot switch writes on; missing escrow target is an error; mainnet refused without both gates; per-task ceiling; the exact 4-read / 6-write tool id contract; `allowWrites` without a key is refused; bad amounts and ids rejected before any transaction.
 
+## Dependencies
+
+`sic-escrow-mcp` is pinned to an exact version (`0.1.1`) rather than floated, and the dependency tree of the MCP SDK inside it is pinned to `zod ^4.6.7` with a scoped `overrides` entry:
+
+```json
+"dependencies": { "sic-escrow-mcp": "0.1.1", "zod": "^3.25.0", ... },
+"overrides": { "sic-escrow-mcp": { "zod": "^4.6.7" } }
+```
+
+The override is scoped to the `sic-escrow-mcp` subtree on purpose: `@mastra/core` and the rest of the tree keep zod 3.x, while the MCP server side resolves a zod that is not affected by the 2026 advisory on older 3.x lines. Both demos were re-run after this pin: `npm run demo` (ALL CHECKS PASSED, 32 steps) and the model-in-the-loop demo (ALL CHECKS PASSED, two tasks settled), plus `npm test` (6 pass, 4 skipped without a local deployment).
+
 ## Links
 
 - SIC source, terms and risks: <https://github.com/siccfo/sic-escrow>
