@@ -195,14 +195,25 @@ What is covered: default read-only; env vars cannot switch writes on; missing es
 
 ## Dependencies
 
-`sic-escrow-mcp` is pinned to an exact version (`0.1.1`) rather than floated, and the dependency tree of the MCP SDK inside it is pinned to `zod ^4.6.7` with a scoped `overrides` entry:
+`sic-escrow-mcp` is pinned to an exact version (`0.1.1`) rather than floated, and the whole tree is pinned to `zod ^4.6.7` through an `overrides` entry:
 
 ```json
-"dependencies": { "sic-escrow-mcp": "0.1.1", "zod": "^3.25.0", ... },
-"overrides": { "sic-escrow-mcp": { "zod": "^4.6.7" } }
+"dependencies": { "sic-escrow-mcp": "0.1.1", "zod": "^4.6.7", ... },
+"overrides": { "zod": "^4.6.7" }
 ```
 
-The override is scoped to the `sic-escrow-mcp` subtree on purpose: `@mastra/core` and the rest of the tree keep zod 3.x, while the MCP server side resolves a zod that is not affected by the 2026 advisory on older 3.x lines. Both demos were re-run after this pin: `npm run demo` (ALL CHECKS PASSED, 32 steps) and the model-in-the-loop demo (ALL CHECKS PASSED, two tasks settled), plus `npm test` (6 pass, 4 skipped without a local deployment).
+Why: GHSA-mrhx-c7xc-m3w5 (CVE-2023-54404, high) affects zod for all versions before 4.6.6 — every `4.x` line and every `3.x` line, so the previous `zod@3.25.76` resolution was in range. After the override, `npm ls zod` resolves `zod@4.6.7` everywhere and nothing older.
+
+Re-verified on the pinned tree, all green:
+
+| check | result |
+| --- | --- |
+| `npm ls zod` | 11 instances, all `4.6.7` |
+| `npm test` | 6 pass, 0 fail, 4 skipped (no local deployment configured) |
+| `npm run demo` | ALL CHECKS PASSED, 32 steps |
+| `DEMO_ENTRY=demo/agent-demo.ts npm run demo` | ALL CHECKS PASSED, two tasks settled through a real model calling the Mastra tools |
+
+One caveat, stated plainly: this environment's npm mirror has no audit endpoint (`npm audit` returns `NOT_IMPLEMENTED` there), so the audit-clean claim rests on `npm ls zod` plus the two demo runs, not on an `npm audit` output.
 
 ## Links
 
