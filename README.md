@@ -209,11 +209,12 @@ Re-verified on the pinned tree, all green:
 | check | result |
 | --- | --- |
 | `npm ls zod` | 11 instances, all `4.6.7` |
+| `npm audit --registry=https://registry.npmjs.org` | `found 0 vulnerabilities` (metadata: 294 dependencies, 0 info/low/moderate/high/critical) |
 | `npm test` | 6 pass, 0 fail, 4 skipped (no local deployment configured) |
 | `npm run demo` | ALL CHECKS PASSED, 32 steps |
 | `DEMO_ENTRY=demo/agent-demo.ts npm run demo` | ALL CHECKS PASSED, two tasks settled through a real model calling the Mastra tools |
 
-One caveat, stated plainly: this environment's npm mirror has no audit endpoint (`npm audit` returns `NOT_IMPLEMENTED` there), so the audit-clean claim rests on `npm ls zod` plus the two demo runs, not on an `npm audit` output.
+Note on the audit command: this environment's default npm mirror has no audit endpoint (`npm audit` answers `NOT_IMPLEMENTED`), so the audit above was run against the public registry explicitly with `--registry=https://registry.npmjs.org`. The same audit on a clean copy of the pushed commit also reports 0 vulnerabilities.
 
 ## Links
 
